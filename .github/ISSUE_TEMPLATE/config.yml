@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: How does it work?
+    url: https://github.com/atriestman-oss/room-follow/blob/main/docs/how-it-works.md
+    about: Where the sound goes, how the microphone is picked, echo removal and the iPhone, explained
+  - name: A security problem
+    url: https://github.com/atriestman-oss/room-follow/security/advisories/new
+    about: Please report it here, in private

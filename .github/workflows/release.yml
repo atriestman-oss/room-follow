@@ -1,0 +1,30 @@
+name: Release
+
+# git tag v1.1.0 && git push --tags
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Release with notes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: What is new, from CHANGELOG.md, and who did it, from GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          # A release keeps every line break, so wrapped lines are joined again.
+          awk -v version="$version" '
+            /^## / { on = ($2 == version); next }
+            !on { next }
+            /^  / { sub(/^ +/, " "); printf "%s", $0; next }
+            { printf "%s%s", (n++ ? "\n" : ""), $0 }
+            END { print "" }' CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md || { echo "CHANGELOG.md says nothing about $version" >&2; exit 1; }
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Room Follow $version" --notes-file notes.md --generate-notes

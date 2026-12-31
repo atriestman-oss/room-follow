@@ -1,0 +1,5 @@
+Room Follow is a private project. It is not made, endorsed or supported by Anthropic. Claude is a trademark of Anthropic.
+
+Voice model: WeSpeaker ResNet34-LM by the WeSpeaker and pyannote teams, licensed under CC BY 4.0, converted for Core ML by FluidInference: huggingface.co/FluidInference/speaker-diarization-coreml
+
+Echo removal: AEC3 from WebRTC, © The WebRTC project authors. Its licence is in THIRD-PARTY-NOTICES.md, inside this app.

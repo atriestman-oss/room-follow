@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- build.sh adds the app's ID and version from Config.xcconfig. -->
+	<key>CFBundleName</key>
+	<string>Room Follow</string>
+	<key>CFBundleExecutable</key>
+	<string>RoomFollow</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.utilities</string>
+	<key>LSMultipleInstancesProhibited</key>
+	<true/>
+	<key>LSMinimumSystemVersion</key>
+	<string>26.0</string>
+	<key>NSAudioCaptureUsageDescription</key>
+	<string>Moves Claude's voice to the speaker in the room you are in.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Connects the speaker you pick, and tells from your Watch and iPhone which room you are in.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Lets Room Follow on your iPhone connect to this Mac.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Passes your voice on to Claude, from the room you are in.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Listens on this Mac for the name Claude, so that it only answers when you say it.</string>
+</dict>
+</plist>

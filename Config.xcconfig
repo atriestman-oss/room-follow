@@ -1,0 +1,17 @@
+// The version and the IDs of both apps. build.sh reads them too.
+//
+// Settings of your own go into Local.xcconfig next to this file, which git ignores. None is needed on a Mac that is
+// signed in to Xcode:
+//
+//   DEVELOPMENT_TEAM = AB12CD34EF      your Apple developer team, for the iPhone app
+//   SIGN_AS = 0123456789ABCDEF...      the certificate for the Mac app, as "security find-identity" shows it
+//   MAC_APP_ID, PHONE_APP_ID           other IDs, if you publish a version of your own
+
+MARKETING_VERSION = 1.0.0
+MAC_APP_ID = io.github.atriestman-oss.room-follow
+// Apple wants an ID that no other team uses.
+PHONE_APP_ID = io.github.atriestman-oss.room-follow.$(DEVELOPMENT_TEAM:default=simulator)
+
+#include? "Local.xcconfig"
+
+PRODUCT_BUNDLE_IDENTIFIER = $(PHONE_APP_ID)

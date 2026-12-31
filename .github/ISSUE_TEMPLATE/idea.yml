@@ -1,0 +1,16 @@
+name: An idea
+description: Something you would like to do with Room Follow
+labels: [enhancement]
+body:
+  - type: textarea
+    id: want
+    attributes:
+      label: What would you like to do?
+      description: Tell us about the moment you missed it. Where were you, and what did you want to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: How could it work?
+      description: Only if you already have something in mind

@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mac:
+    name: Mac app
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - name: Style
+        run: |
+          swift format lint --strict --recursive Package.swift Sources/RoomFollow Tests Phone Resources
+          xcrun clang-format --dry-run --Werror Sources/CEngine/*.c Sources/CEngine/include/*.h \
+            Sources/CEcho/*.cc Sources/CEcho/*.h Sources/CEcho/include/*.h Tests/echo/*.cc Tests/echo/*.h \
+            Tests/Simulations/*.c Tests/Simulations/include/*.h
+      - name: Keep the voice model between runs
+        uses: actions/cache@v6
+        with:
+          path: voice-model
+          key: voice-model-${{ hashFiles('Resources/voice-model.sha256') }}
+      - name: Build the app
+        run: ./build.sh
+      - name: Test
+        run: swift test --parallel
+
+  iphone:
+    name: iPhone app
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build for the simulator
+        run: |
+          xcodebuild -project Phone/RoomFollowPhone.xcodeproj -scheme RoomFollowPhone -configuration Debug \
+            -destination "generic/platform=iOS Simulator" CODE_SIGNING_ALLOWED=NO -quiet build

@@ -1,0 +1,121 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Stand-in</title>
+<!-- A chat like Claude's: 4000 messages, the call button, messages that wait, and a menu of microphones. StandIn.swift
+     shows it. -->
+<body style="font: 13px sans-serif">
+<div id="chat"></div>
+<div id="inChat"></div>
+<div id="aboveBox"></div>
+<div id="composer">
+  <div id="message" contenteditable role="textbox" aria-multiline="true" aria-label="Write a message"></div>
+  <button id="microphone" aria-label="Dictate">d</button>
+</div>
+<div id="callButton"></div>
+<div id="menu"></div>
+<script>
+  const tell = (what) => webkit.messageHandlers.standIn.postMessage(what);
+  const byId = (id) => document.getElementById(id);
+
+  // Lots of buttons with names that are almost right. None of them may ever be pressed.
+  byId("chat").innerHTML = Array.from({ length: 4000 }, (_, i) =>
+    `<div><p>Message ${i} <span>about the End call button and Send now</span></p>` +
+    (i % 200 ? "" : "<button>Send feedback now</button><button>SendUserFile</button>") +
+    '<button aria-label="Allow">Allow</button><button>End</button></div>').join("");
+  byId("chat").onclick = (event) => tell("WRONG " + event.target.textContent);
+
+  // The call button
+  let onCall = false, isOff = false;
+  function drawCall() {
+    byId("callButton").innerHTML = onCall
+      ? '<button aria-label="Mute">m</button><button aria-label="End call">x</button>'
+      : `<button aria-label="Talk to Claude"${isOff ? " disabled" : ""}>v</button>`;
+    byId("microphone").disabled = onCall;
+    byId("callButton").lastChild.onclick = () => {
+      tell(onCall ? "end" : "start");
+      onCall = !onCall;
+      drawCall();
+    };
+  }
+  function turnOff(off) { isOff = off; drawCall(); }
+
+  // Messages that wait above the message box: a button for each. Two or more are folded into one row at first.
+  const oneNote = {
+    joins: "Claude reads this message at its next step.",
+    stops: "Stops Claude\u2019s current response.",
+    starts: "Claude starts a new response with this message.",
+  };
+  let waiting = [], isOpen = false;
+  function drawWaiting() {
+    if (waiting.length < 2) isOpen = false;
+    const row = (message, i) =>
+      `<div role="listitem"><span>${message.word}</span>` +
+      `<button aria-label="Edit in composer" onclick="tell('WRONG edit')">e</button>` +
+      `<button aria-label="Send now" title="${oneNote[message.kind]}" onclick="sendOne(${i})">^</button>` +
+      `<button aria-label="Remove from queue" onclick="tell('WRONG removed')">x</button></div>`;
+    byId("aboveBox").innerHTML =
+      !waiting.length ? ""
+      : waiting.length == 1 || isOpen
+        ? `<div role="list" aria-label="Queued messages">${waiting.map(row).join("")}</div>`
+        : `<button aria-expanded="false" onclick="isOpen = true; drawWaiting()">` +
+          `<span>${waiting.length} messages queued</span><span>Next: ${waiting[0].word}</span></button>`;
+  }
+  function hold(kind, word) { waiting.push({ kind, word }); drawWaiting(); }
+  function sendOne(i) {
+    const [message] = waiting.splice(i, 1);
+    drawWaiting();
+    tell(`sent ${message.kind} ${message.word}`);
+  }
+
+  // Messages that wait in the chat: one button for all of them, on the last one.
+  const allNote = {
+    steps: (n) => `Stops Claude\u2019s current step so it reads ${n > 1 ? "these messages" : "this message"} next.`,
+    ends: () => "Stops Claude\u2019s current response.",
+  };
+  let unread = [];
+  function drawUnread() {
+    const n = unread.length;
+    byId("inChat").innerHTML = unread.map((message, i) =>
+      `<div><p>${message.word}</p>` +
+      `<button aria-label="Cancel and edit message" onclick="tell('WRONG taken back')">x</button>` +
+      (i < n - 1 ? "" : `<button type="button" title="${allNote[message.kind](n)}" onclick="sendAll()">` +
+        `Send ${n > 1 ? n + " " : ""}now</button>`) + "</div>").join("");
+  }
+  function put(kind, word) { unread.push({ kind, word }); drawUnread(); }
+  function read() { unread = []; drawUnread(); }
+  function sendAll() {
+    const all = unread;
+    read();
+    tell(`sent ${all[0].kind} ${all.map((message) => message.word).join("+")}`);
+  }
+
+  function takeBack() { waiting = []; drawWaiting(); read(); }
+
+  // The microphone button: a click dictates, a right click opens a menu. That marks what was chosen, and stays open until
+  // somebody clicks somewhere else. Meanwhile the rest of the page is hidden from VoiceOver.
+  const menu = byId("menu");
+  let devices = ["Stand-in Microphone", "Room Follow Mic for Claude (Aggregate)"], chosen = 0;
+  byId("microphone").onclick = () => tell("WRONG dictated");
+  byId("microphone").oncontextmenu = (event) => {
+    event.preventDefault();
+    menu.innerHTML = '<div role="menu" aria-label="Microphone settings">' + devices.map((name, i) =>
+      `<div role="menuitemradio" tabindex="-1" onclick="choose(${i})">${name}</div>`).join("") + "</div>";
+    for (const part of document.body.children) if (part != menu) part.setAttribute("aria-hidden", "true");
+    showChosen();
+  };
+  function showChosen() {
+    [...menu.firstChild.children].forEach((entry, i) => entry.setAttribute("aria-checked", i == chosen));
+  }
+  function choose(i) { chosen = i; showChosen(); tell(`chose ${devices[i]}`); }
+  document.addEventListener("mousedown", (event) => {
+    if (!menu.firstChild || menu.contains(event.target)) return;
+    menu.innerHTML = "";
+    for (const part of document.body.children) part.removeAttribute("aria-hidden");
+    tell("menu closed");
+  }, true);
+  document.onkeydown = (event) => tell("WRONG key " + event.key);
+
+  drawCall();
+  drawWaiting();
+  scrollTo(0, 1e9);
+</script>

@@ -1,0 +1,14 @@
+# Built by build.sh and Xcode
+/build/
+.build/
+xcuserdata/
+*.xcodeproj/project.xcworkspace/
+.swiftpm/
+
+# Downloaded by build.sh
+/voice-model/
+
+# Settings of your own
+Local.xcconfig
+
+.DS_Store

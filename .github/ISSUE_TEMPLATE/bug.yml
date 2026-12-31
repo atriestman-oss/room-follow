@@ -1,0 +1,46 @@
+name: Something doesn't work
+description: Sound, microphone, calls, the iPhone app, or building it
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: dropdown
+    id: part
+    attributes:
+      label: What is it about?
+      options:
+        - Claude's voice in a room
+        - My voice, on its way to Claude
+        - The iPhone app
+        - Starting, ending or sending something on a call
+        - Building or installing it
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Your setup
+      description: |
+        In the Terminal, run this and paste what it prints. It says what is there, without any names.
+        `"/Applications/Room Follow.app/Contents/MacOS/RoomFollow" --check`
+      render: text
+  - type: textarea
+    id: log
+    attributes:
+      label: The log
+      description: |
+        The lines from around that time in `~/Library/Logs/Room Follow.log`. They never contain what was said, but do contain the
+        names of your speakers and rooms. Change those if you like.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: In the menu bar, Room Follow, About Room Follow
+      placeholder: 1.0.0

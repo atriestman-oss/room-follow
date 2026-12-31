@@ -1,0 +1,11 @@
+# How GitHub sorts the notes of a new release.
+changelog:
+  exclude:
+    authors: [dependabot]
+  categories:
+    - title: New
+      labels: [enhancement]
+    - title: Fixed
+      labels: [bug]
+    - title: Everything else
+      labels: ["*"]

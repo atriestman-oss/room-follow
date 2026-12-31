@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "lineLength": 120,
+  "indentation": {
+    "spaces": 2
+  },
+  "tabWidth": 2,
+  "maximumBlankLines": 1,
+  "respectsExistingLineBreaks": true,
+  "lineBreakBeforeEachArgument": false,
+  "lineBreakBeforeControlFlowKeywords": false,
+  "prioritizeKeepingFunctionOutputTogether": true,
+  "indentConditionalCompilationBlocks": true,
+  "rules": {
+    "AlwaysUseLowerCamelCase": false,
+    "NeverUseImplicitlyUnwrappedOptionals": false,
+    "NoBlockComments": true,
+    "OneVariableDeclarationPerLine": false,
+    "DoNotUseSemicolons": true,
+    "OrderedImports": true,
+    "UseTripleSlashForDocumentationComments": true
+  }
+}

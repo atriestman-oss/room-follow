@@ -1,0 +1,17 @@
+name: It works here
+description: Tell others that it works with your speakers, or which ones don't
+title: "Works with: "
+labels: [setup report]
+body:
+  - type: textarea
+    id: setup
+    attributes:
+      label: Your setup
+      description: Which Mac, which speakers in which room, which microphone, and how you connect them
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything others should know?
+      description: A setting you had to change, or something that took a second try
